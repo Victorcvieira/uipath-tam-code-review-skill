@@ -130,7 +130,8 @@ Before report writing:
   - DataTable, data-loop, or conversion warnings -> Data manipulation
   - deeply nested activities -> Nested if-else and, when core workflow complexity confirms materiality, Project Design
 - Calibrate severity with the report severity model rather than copying analyzer severity. Low-severity analyzer cleanup still requires complete occurrence tracking.
-- Summarize analyzer warning evidence using the evidence presentation tiers: 1 exact occurrence, 2-5 all occurrences, 6-15 grouped scope plus up to 5 examples, more than 15 total count plus affected scope and representative examples.
+- Summarize confirmed issue evidence using the evidence presentation tiers: 1 exact occurrence, 2-5 all occurrences, 6-15 grouped scope plus up to 5 examples, more than 15 total count plus affected scope and representative examples.
+- When drafting customer-facing rows, remove source labels and analyzer phrasing. State the observed issue and affected scope, not that Workflow Analyzer reported it.
 - Keep the full analyzer warning row list in internal artifacts unless the customer explicitly requests a detailed evidence appendix.
 
 ## Coverage Gate

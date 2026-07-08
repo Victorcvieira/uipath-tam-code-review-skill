@@ -17,6 +17,7 @@ Use this skill to make UiPath Desktop RPA code reviews repeatable and closer to 
    - When `uipath-review` is used for analysis, ignore its chat-only final-report behavior. In this skill, `uipath-review` is an input to the TAM report, not the final deliverable format.
 2. Use the documents skill when creating/editing/rendering the final `.docx`.
 3. Keep the customer-facing report free of AI/Codex/internal-tool references, finding-source labels, review strategy notes, disposition-register language, and internal QA artifacts.
+   - In detailed findings, do not say an evidence item came from Workflow Analyzer, the extractor, a detector, or direct inspection. Present the confirmed issue, affected scope, impact, recommendation, and validation criteria.
 
 ## Deliverable Contract
 
@@ -96,7 +97,7 @@ Follow this order. Do not write the final report until the evidence gates are co
    - Use the evidence presentation strategy from `references/reporting-standard.md`: list all occurrences only for small counts; for larger counts, show total count, affected components, grouped summary, and representative examples. Keep the full occurrence list in internal evidence artifacts unless the customer explicitly requests a detailed evidence appendix.
    - Each occurrence must end as `included in finding`, `not an issue after inspection`, `duplicate of another occurrence`, or `not applicable with reason`.
    - Do not mark a template category as `No finding identified` because only one evidence source was clean. Analyzer silence, absence from the extractor, or lack of an obvious regex hit is not proof that the category is clean.
-   - A `No finding identified` row requires a short source-based basis, such as analyzer result reviewed, detector category reviewed, direct workflow/source inspection performed, and no category evidence found.
+   - A `No finding identified` row requires an internal basis showing the category was reviewed. Do not write that basis as customer-facing source labels such as analyzer result reviewed, detector reviewed, or direct inspection performed.
    - If a manual baseline, prior review, or coverage matrix is provided for the current engagement, treat each baseline item as a run-specific regression test for the agent's review coverage. The agent must reconcile each item through source inspection and either cover it, explain why it is not valid for the current review, or mark it as a confirmed gap before final delivery.
    - Do not promote run-specific baseline findings into reusable rules unless they represent a general UiPath review pattern.
 
@@ -111,6 +112,7 @@ Follow this order. Do not write the final report until the evidence gates are co
    - Detailed findings must be entered into the relevant template category tables, even when several categories roll up into the same finding ID.
    - Use the evidence row's `template_categories` values as the primary placement guide. A finding may appear in multiple category tables only when the evidence row is explicitly mapped to those categories or source inspection proves the same issue genuinely belongs in both.
    - Integrate Workflow Analyzer warning groups into detailed finding rows. Do not leave warnings only in the validation/analyzer summary table when they map to a template category.
+   - Remove evidence-source wording from customer-facing rows. Write `186 activities use default display names` or `57 variables/arguments do not follow the naming standard`, not `Workflow Analyzer reported 186 warnings`.
    - Use the evidence presentation strategy from `references/reporting-standard.md` for analyzer warning counts: list exact details for small counts, and for larger counts state the total, affected project/workflow/component scope, grouped summary, and representative examples.
 - Do not use one umbrella finding ID to populate most categories. If a category contains stale annotations, unused activities, screenshot cleanup, data-loop optimization, Verify Execution gaps, and dependency cleanup, those are separate finding IDs because the remediation and acceptance criteria differ.
 - Split validation/build failures by remediation theme when the evidence is specific. For example, duplicate XAML `WorkflowViewState.IdRef` values, unresolved custom activity packages, and missing framework types may all appear under a generic type-resolution error code, but they require separate remediation and acceptance criteria.
@@ -212,7 +214,7 @@ Apply these rules to every finding category:
 ## Resources
 
 - `scripts/extract_uipath_review_evidence.py`: deterministic static evidence extractor for UiPath project folders. It emits JSON, Markdown, workflow complexity hotspots CSV, customer-facing presentation summary CSV, structural metrics CSV, and a disposition register CSV.
-- `scripts/map_workflow_analyzer_results.py`: deterministic Workflow Analyzer mapping helper. It turns analyzer/build CSV rows into a row-level analyzer disposition register and grouped warning summary with template categories, calibrated severity, suggested finding IDs, recommendations, and validation criteria.
+- `scripts/map_workflow_analyzer_results.py`: deterministic Workflow Analyzer mapping helper. It turns analyzer/build CSV rows into a row-level analyzer disposition register and grouped warning summary with template categories, calibrated severity, suggested finding IDs, recommendations, and validation criteria. Its source-specific columns and filenames are internal; customer-facing report rows must translate the grouped evidence without naming the evidence source.
 - `scripts/verify_report_structure.py`: DOCX structure gate that checks generated reports against the template headings, detailed-result category tables, roadmap table, and optional evidence/category conflicts.
 - `references/inspection-gates.md`: detailed workflow/C#/config inspection checklist.
 - `references/reporting-standard.md`: customer-facing reporting, severity, IDs, roadmap, and render rules.
