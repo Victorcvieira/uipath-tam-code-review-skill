@@ -120,6 +120,7 @@ Before report writing:
 - Parse Workflow Analyzer warning rows into a row-level analyzer disposition register.
 - Route every warning row to a specific template category, calibrated severity, and finding ID or disposition.
 - Use analyzer message content to seed routing:
+  - hardcoded activity arguments, `ST-USG-005`, or hardcoded value warnings -> Hard Coded Values
   - default or duplicate display names -> Activity Names
   - variable or argument naming/prefix warnings -> Variable/Argument Names
   - unused variables or arguments -> Unused or Unreferenced Variables and Arguments
@@ -133,6 +134,17 @@ Before report writing:
 - Summarize confirmed issue evidence using the evidence presentation tiers: 1 exact occurrence, 2-5 all occurrences, 6-15 grouped scope plus up to 5 examples, more than 15 total count plus affected scope and representative examples.
 - When drafting customer-facing rows, remove source labels and analyzer phrasing. State the observed issue and affected scope, not that Workflow Analyzer reported it.
 - Keep the full analyzer warning row list in internal artifacts unless the customer explicitly requests a detailed evidence appendix.
+
+## Cross-Source Deduplication Gate
+
+Before report writing:
+
+- Reconcile Workflow Analyzer and extractor registers by template category, workflow/component path, activity/config key/value when available, and remediation theme.
+- Do not create separate customer-facing findings for the same issue because it appears in both registers.
+- For exact overlap, keep one finding ID and mark the lower-resolution or redundant internal row as `Duplicate of another occurrence`, or map both rows to the same finding ID when both provide useful traceability.
+- For partial overlap, merge into one finding only when the recommendation, validation criteria, owner, and remediation action are the same; otherwise split by remediation theme.
+- Use the more precise locator/details in the customer-facing row and keep corroborating evidence source details internal.
+- For Hard Coded Values, merge `ST-USG-005`/hardcoded activity-argument warnings with extractor hardcoded-value rows when they identify the same workflow/activity/value. Keep extractor-only hardcoded patterns such as selector URLs, local paths, asset names, Config values, and C# literals as complementary occurrences.
 
 ## Coverage Gate
 

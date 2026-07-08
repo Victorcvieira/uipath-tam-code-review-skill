@@ -95,6 +95,18 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Re-run the configured project quality checks and confirm zero validation errors.",
         )
 
+    if rule == "ST-USG-005" or ("hardcoded" in lower and ("argument" in lower or "value" in lower or "activity" in lower)):
+        return item(
+            "WF-HCV-01",
+            "Hardcoded activity arguments reduce configurability",
+            "Hard Coded Values",
+            "Medium",
+            "Medium: hardcoded activity values can reduce portability and increase release/configuration risk; adjust based on value sensitivity and runtime impact.",
+            "Hardcoded activity arguments",
+            "Move environment-specific or reusable values to Config.xlsx, Orchestrator assets, arguments, or another governed configuration source.",
+            "Re-run the configured project quality checks and confirm hardcoded activity arguments are removed, parameterized, or formally accepted.",
+        )
+
     if "default name" in lower:
         return item(
             "WF-ACT-01",
