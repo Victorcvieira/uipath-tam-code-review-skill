@@ -28,9 +28,11 @@ The Word template is mandatory structure, not visual inspiration.
 - Do not use `No finding identified` when the evidence extractor, direct source inspection, or manual comparison input has unresolved candidate evidence mapped to that category.
 - Do not place generic package-hygiene evidence into unrelated category tables such as Comments/Annotations or Data manipulation. Route package artifacts, screenshots, annotations, data loops, selector issues, and synchronization issues to their mapped categories.
 - Route analyzer/build messages into the specific template category when the message names one. For example, variable or argument naming messages belong in Variable/Argument Names, unused dependency messages belong in Unused Dependencies, Verify Execution or fixed-wait messages belong in UI Synchronization, and data-loop/DataTable messages belong in Data manipulation.
+- Route every Workflow Analyzer warning row to a template category, calibrated severity, and finding ID or disposition. Do not treat warnings as validation-summary-only data.
+- Use `workflow_analyzer_disposition_register.csv` and `workflow_analyzer_group_summary.csv` when available. The detailed report row should use the group summary, while the row-level register remains an internal traceability artifact unless the customer requests an evidence appendix.
 - Split validation/build messages that share one generic rule/error code into separate findings when remediation differs. For example, duplicate XAML view-state IDs, unresolved custom activity packages, and missing framework type references must not be hidden under one broad validation finding when they require different fixes and acceptance criteria.
 - Do not append internal evidence-register summaries, coverage QA tables, disposition registers, or review-strategy notes to the customer-facing report.
-- Analyzer summaries may appear only in the template's validation/analyzer section, translated into customer language.
+- Raw analyzer summaries may appear only in the template's validation/analyzer section, translated into customer language. Category-specific analyzer warnings must still be represented in the corresponding detailed finding category or dispositioned internally.
 - If a detailed evidence appendix is explicitly requested, include only customer-facing evidence tied to finding IDs. Do not include internal statuses such as `candidate`, `disposition`, `coverage gate`, or `extractor output`.
 
 ## Project-Specific Baselines
@@ -88,6 +90,7 @@ Do not present category findings as generic observations.
 
 - Do not include internal finding-source labels such as `Direct workflow inspection`, `Category completeness scan`, `Config scan`, or `Analyzer` in customer-facing detailed finding rows.
 - It is acceptable to mention an analyzer rule ID when the rule itself is material to the finding, but translate the finding into customer language.
+- Workflow Analyzer warnings are occurrence-level evidence. Each warning row must map to a finding ID, `no issue after inspection`, `duplicate`, or `not applicable with reason`; repeated warning rows may be grouped only after row-level traceability is preserved internally.
 - If a category has one occurrence, list that occurrence directly.
 - If a category has two to ten occurrences, list every affected workflow/component in the detailed finding row or an immediately adjacent table.
 - If a category has more than ten occurrences, include the total count and list the highest-risk examples in the finding row. Keep the full occurrence list in the internal evidence artifacts unless a customer-facing evidence appendix is explicitly requested.
@@ -150,6 +153,7 @@ Severity hints:
 - Treat validation/build blockers that prevent clean package confidence as Critical unless source inspection proves the issue is isolated to obsolete/unreachable files.
 - Treat ineffective value verification, such as a self-comparison in a post-write check, as High when it can allow silent wrong output or false transaction success.
 - Treat image automation, environment-specific selector titles, incomplete Retry Scope settings, hardcoded asset names, external file round trips, and REFramework convention drift as Medium by default, then adjust based on runtime criticality and customer constraints.
+- Treat Workflow Analyzer warning severity as input, not the final report severity. Default/duplicate names, variable/argument naming, unused variables, unused dependencies, and empty containers are normally Low; fixed Delay, missing Verify Execution, and data-handling warnings are normally Medium; selector warnings are normally High when they can drive wrong UI actions; deep nesting is normally Medium and should be upgraded to High when source inspection confirms core transaction/status/report logic or high complexity.
 - Treat obsolete workflow names, missing top-level annotations, and naming cleanup as Low unless they create a confirmed runtime or deployment issue.
 
 ## Static Metrics

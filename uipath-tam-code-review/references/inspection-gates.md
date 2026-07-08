@@ -113,6 +113,26 @@ When validation/build output contains many findings under the same rule or error
 - Promote validation-backed blockers to report findings when they prevent clean validation/build/package confidence.
 - Preserve raw validation output internally, but translate customer-facing rows into the affected workflow/component, impact, recommendation, and acceptance criteria.
 
+## Workflow Analyzer Warning Gate
+
+Before report writing:
+
+- Parse Workflow Analyzer warning rows into a row-level analyzer disposition register.
+- Route every warning row to a specific template category, calibrated severity, and finding ID or disposition.
+- Use analyzer message content to seed routing:
+  - default or duplicate display names -> Activity Names
+  - variable or argument naming/prefix warnings -> Variable/Argument Names
+  - unused variables or arguments -> Unused or Unreferenced Variables and Arguments
+  - unused dependency warnings -> Unused Dependencies
+  - empty validation containers -> Unnecessary Sequences or Unused Activities
+  - fixed Delay, Verify Execution, or wait-state warnings -> UI Synchronization
+  - selector, idx, tableRow, or wildcard warnings -> Selectors
+  - DataTable, data-loop, or conversion warnings -> Data manipulation
+  - deeply nested activities -> Nested if-else and, when core workflow complexity confirms materiality, Project Design
+- Calibrate severity with the report severity model rather than copying analyzer severity. Low-severity analyzer cleanup still requires complete occurrence tracking.
+- Summarize analyzer warning evidence using the evidence presentation tiers: 1 exact occurrence, 2-5 all occurrences, 6-15 grouped scope plus up to 5 examples, more than 15 total count plus affected scope and representative examples.
+- Keep the full analyzer warning row list in internal artifacts unless the customer explicitly requests a detailed evidence appendix.
+
 ## Coverage Gate
 
 Before report writing, create an internal status for each gate:

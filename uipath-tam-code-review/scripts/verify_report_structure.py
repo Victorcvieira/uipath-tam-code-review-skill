@@ -137,11 +137,25 @@ def table_marked_clean(table):
     return False
 
 
-def read_evidence_rows(evidence_path):
-    if not evidence_path:
+def evidence_path_list(evidence_paths):
+    if not evidence_paths:
         return []
-    with Path(evidence_path).open(newline="", encoding="utf-8-sig") as fh:
-        return list(csv.DictReader(fh))
+    if isinstance(evidence_paths, (list, tuple, set)):
+        return [Path(path) for path in evidence_paths if path]
+    return [Path(evidence_paths)]
+
+
+def read_evidence_rows(evidence_paths):
+    paths = evidence_path_list(evidence_paths)
+    if not paths:
+        return []
+    rows = []
+    for path in paths:
+        with Path(path).open(newline="", encoding="utf-8-sig") as fh:
+            for row in csv.DictReader(fh):
+                row.setdefault("__evidence_source", str(path))
+                rows.append(row)
+    return rows
 
 
 def row_categories(row):
@@ -152,8 +166,8 @@ def row_categories(row):
     ]
 
 
-def unresolved_evidence_categories(evidence_path):
-    if not evidence_path:
+def unresolved_evidence_categories(evidence_paths):
+    if not evidence_path_list(evidence_paths):
         return {}
     clean_dispositions = {
         "no issue after inspection",
@@ -163,7 +177,7 @@ def unresolved_evidence_categories(evidence_path):
         "not applicable with reason",
     }
     counts = {}
-    for row in read_evidence_rows(evidence_path):
+    for row in read_evidence_rows(evidence_paths):
         disposition = normalized(row.get("disposition", "")).lower()
         if disposition in clean_dispositions:
             continue
@@ -172,11 +186,11 @@ def unresolved_evidence_categories(evidence_path):
     return counts
 
 
-def unresolved_dispositions(evidence_path):
+def unresolved_dispositions(evidence_paths):
     unresolved = []
-    if not evidence_path:
+    if not evidence_path_list(evidence_paths):
         return unresolved
-    for row in read_evidence_rows(evidence_path):
+    for row in read_evidence_rows(evidence_paths):
         if not row_categories(row):
             continue
         disposition = normalized(row.get("disposition", ""))
@@ -193,12 +207,12 @@ def unresolved_dispositions(evidence_path):
     return unresolved
 
 
-def evidence_conflicts(report_doc, evidence_path):
+def evidence_conflicts(report_doc, evidence_paths):
     conflicts = []
-    if not evidence_path:
+    if not evidence_path_list(evidence_paths):
         return conflicts
     tables = category_table_map(report_doc)
-    for category, count in sorted(unresolved_evidence_categories(evidence_path).items()):
+    for category, count in sorted(unresolved_evidence_categories(evidence_paths).items()):
         table = tables.get(category)
         if table is None:
             continue
@@ -213,7 +227,7 @@ def evidence_conflicts(report_doc, evidence_path):
     return conflicts
 
 
-def granularity_conflicts(report_doc, evidence_path=None, max_categories_per_finding=2, max_checks_per_finding=3):
+def granularity_conflicts(report_doc, evidence_paths=None, max_categories_per_finding=2, max_checks_per_finding=3):
     conflicts = []
     for finding_id, categories in sorted(report_finding_categories(report_doc).items()):
         if len(categories) > max_categories_per_finding:
@@ -226,15 +240,15 @@ def granularity_conflicts(report_doc, evidence_path=None, max_categories_per_fin
                 }
             )
 
-    if evidence_path:
+    if evidence_path_list(evidence_paths):
         checks_by_id = {}
-        for row in read_evidence_rows(evidence_path):
+        for row in read_evidence_rows(evidence_paths):
             finding_id = extract_finding_id(row.get("finding_id_or_reason", ""))
             if not finding_id:
                 finding_id = extract_finding_id(row.get("disposition", ""))
             if not finding_id:
                 continue
-            check = normalized(row.get("check", ""))
+            check = normalized(row.get("check", "") or row.get("evidence_group", "") or row.get("message", ""))
             if check:
                 checks_by_id.setdefault(finding_id, set()).add(check)
         for finding_id, checks in sorted(checks_by_id.items()):
@@ -264,7 +278,7 @@ def summarize_unresolved(rows, limit=15):
 def report_structure(
     report_path,
     template_path,
-    evidence_path=None,
+    evidence_paths=None,
     require_dispositions=False,
     check_granularity=False,
     max_categories_per_finding=2,
@@ -279,18 +293,20 @@ def report_structure(
 
     missing_headings = [heading for heading in CORE_HEADINGS if heading not in report_headings]
     missing_categories = [category for category in template_categories if category not in report_categories]
-    conflicts = evidence_conflicts(report, evidence_path)
-    unresolved_rows = unresolved_dispositions(evidence_path) if require_dispositions else []
+    conflicts = evidence_conflicts(report, evidence_paths)
+    unresolved_rows = unresolved_dispositions(evidence_paths) if require_dispositions else []
     granularity = (
-        granularity_conflicts(report, evidence_path, max_categories_per_finding, max_checks_per_finding)
+        granularity_conflicts(report, evidence_paths, max_categories_per_finding, max_checks_per_finding)
         if check_granularity
         else []
     )
+    evidence_paths_normalized = [str(Path(path).resolve()) for path in evidence_path_list(evidence_paths)]
 
     return {
         "report": str(report_path),
         "template": str(template_path),
-        "evidence": str(evidence_path) if evidence_path else "",
+        "evidence": evidence_paths_normalized[0] if evidence_paths_normalized else "",
+        "evidence_paths": evidence_paths_normalized,
         "passed": not missing_headings and not missing_categories and roadmap_present(report) and not conflicts and not unresolved_rows and not granularity,
         "report_table_count": len(report.tables),
         "template_table_count": len(template.tables),
@@ -315,6 +331,7 @@ def main():
     ap.add_argument("report", help="Generated report DOCX")
     ap.add_argument("--template", required=True, help="Template DOCX used as the structure contract")
     ap.add_argument("--evidence", help="Optional uipath_review_disposition_register.csv with template_categories for N/A conflict checks")
+    ap.add_argument("--analyzer-evidence", action="append", default=[], help="Optional Workflow Analyzer disposition register CSV. May be supplied more than once.")
     ap.add_argument("--require-dispositions", action="store_true", help="Fail when mapped evidence rows have no disposition or finding/reason")
     ap.add_argument("--check-granularity", action="store_true", help="Fail when finding IDs are reused across too many categories or evidence checks")
     ap.add_argument("--max-categories-per-finding", type=int, default=2, help="Maximum detailed-result categories a finding ID may appear in before flagging granularity")
@@ -322,11 +339,14 @@ def main():
     ap.add_argument("--json", action="store_true", help="Emit JSON only")
     args = ap.parse_args()
 
-    evidence_path = Path(args.evidence).resolve() if args.evidence else None
+    evidence_paths = []
+    if args.evidence:
+        evidence_paths.append(Path(args.evidence).resolve())
+    evidence_paths.extend(Path(path).resolve() for path in args.analyzer_evidence)
     result = report_structure(
         Path(args.report).resolve(),
         Path(args.template).resolve(),
-        evidence_path,
+        evidence_paths,
         args.require_dispositions,
         args.check_granularity,
         args.max_categories_per_finding,
@@ -341,8 +361,10 @@ def main():
         print(f"Tables: report {result['report_table_count']} / template {result['template_table_count']}")
         print(f"Category tables: report {result['report_category_count']} / template {result['template_category_count']}")
         print(f"Roadmap table present: {result['roadmap_table_present']}")
-        if result["evidence"]:
-            print(f"Evidence: {result['evidence']}")
+        if result["evidence_paths"]:
+            print("Evidence:")
+            for evidence_path in result["evidence_paths"]:
+                print(f"  - {evidence_path}")
         if result["require_dispositions"]:
             print(f"Unresolved disposition rows: {result['unresolved_disposition_rows']}")
         if result["check_granularity"]:
