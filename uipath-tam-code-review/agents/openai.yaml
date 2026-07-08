@@ -1,0 +1,4 @@
+interface:
+  display_name: "UiPath TAM Code Review"
+  short_description: "Offline UiPath RPA review with TAM-style checks"
+  default_prompt: "Use $uipath-tam-code-review to perform a detailed offline UiPath RPA code review and generate a customer-facing report."
