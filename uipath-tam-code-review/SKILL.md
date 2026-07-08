@@ -47,6 +47,12 @@ Follow this order. Do not write the final report until the evidence gates are co
 2. **Inventory and analyzer pass**
    - Inventory projects, entry points, XAML/C# counts, dependencies, target framework, Config workbooks, screenshots, Object Repository, generated artifacts, tests, and temporary files.
    - Run UiPath validate/analyze/build when available and safe.
+   - For UiPath validation, store the exact command, timeout, stdout/stderr, log file, and `--result-path` JSON as internal artifacts.
+   - Use a generous timeout for cold validation runs, typically 180-300 seconds, especially when packages may need restore.
+   - If validation times out, treat the result as inconclusive rather than clean or failed. Re-run once with a longer timeout and inspect dependency-restore/feed errors before reporting the validation status.
+   - When wrapper stdout conflicts with the `--result-path` validation file, treat the result file as authoritative and preserve both artifacts.
+   - If validation output shows missing packages, feed authentication issues, `NU1101`, TLS/proxy failures, or package-cache misses, report these as validation environment/dependency blockers and separate them from workflow implementation defects.
+   - Split validation failures by remediation theme. Missing private packages, feed/network access, duplicate XAML metadata, unresolved framework types, and true workflow syntax errors should not be collapsed into one finding.
    - Store raw outputs in internal artifacts only.
    - Translate analyzer/build output into customer-facing impact.
    - Populate structural/static metric tables with measured-value recommendations. Do not leave metric recommendations generic.
@@ -109,6 +115,7 @@ Follow this order. Do not write the final report until the evidence gates are co
      - Every category with multiple occurrences should have a complete occurrence status list.
      - Every template category that has mapped candidate/review rows must have either a customer-facing finding or an internal disposition reason for every mapped row.
      - Every finding ID should represent one coherent issue/remediation theme. Split any ID that spans unrelated template categories or more than a small set of closely related checks.
+   - If validation timed out or was dependency-blocked, confirm the report clearly distinguishes `validation could not fully complete because of environment/dependency issues` from confirmed code defects.
    - Run `scripts/verify_report_structure.py <report.docx> --template <template.docx> --evidence <uipath_review_disposition_register.csv> --require-dispositions --check-granularity` and fix the report if required sections/category tables are missing, if a category is marked clean while mapped evidence is unresolved, if mapped evidence rows lack a disposition/finding reference, or if finding IDs are over-consolidated.
    - Render the DOCX with LibreOffice/Poppler via the documents skill and inspect pages.
    - Confirm the `.docx` exists and has non-zero file size after QA, for example with `Get-Item <report.docx>`.
