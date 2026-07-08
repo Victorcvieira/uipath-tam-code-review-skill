@@ -65,6 +65,9 @@ Follow this order. Do not write the final report until the evidence gates are co
    - Split validation failures by remediation theme. Missing private packages, feed/network access, duplicate XAML metadata, unresolved framework types, and true workflow syntax errors should not be collapsed into one finding.
    - Store raw outputs in internal artifacts only.
    - Translate analyzer/build output into customer-facing impact.
+   - Treat every Workflow Analyzer warning row as category evidence, not as summary-only noise. Route each warning to the specific Word template category, calibrate its severity with the severity model, and give it a finding ID or disposition.
+   - When analyzer findings have been parsed to a CSV with `project`, `source`, `severity`, `rule`, and `message`, run `scripts/map_workflow_analyzer_results.py <validation_analyzer_findings.csv> --out <validation-artifacts-dir>` and read both generated CSVs before report writing.
+   - Use `workflow_analyzer_disposition_register.csv` as a second internal disposition register alongside `uipath_review_disposition_register.csv`; use `workflow_analyzer_group_summary.csv` to draft grouped finding evidence.
    - Populate structural/static metric tables with measured-value recommendations. Do not leave metric recommendations generic.
 
 4. **Deterministic inspection gate**
@@ -84,6 +87,8 @@ Follow this order. Do not write the final report until the evidence gates are co
    - For each finding category, enumerate all candidate occurrences before deciding how to report it.
    - Before writing `No finding identified` or `N/A`, filter the disposition register by that template category. If any mapped evidence row remains unresolved, inspect and disposition it first.
    - Fill or maintain the disposition register for each evidence row.
+   - Fill or maintain the Workflow Analyzer disposition register for each warning/error row. Every analyzer row must end as `included in finding`, `not an issue after inspection`, `duplicate of another occurrence`, or `not applicable with reason`.
+   - Place analyzer warning groups in the corresponding finding category. Examples: default/duplicate display names -> Activity Names; variable/argument naming warnings -> Variable/Argument Names; unused variables -> Unused or Unreferenced Variables and Arguments; unused dependencies -> Unused Dependencies; fixed Delay or Verify Execution warnings -> UI Synchronization; selector warnings -> Selectors; DataTable/data-loop warnings -> Data manipulation; deep nesting -> Nested if-else or Project Design.
    - Do not collapse repeated issues into one generic evidence item.
    - Group findings by distinct root cause and remediation path, not by broad category, severity, or convenience. One finding ID may cover many occurrences of the same issue; it must not cover unrelated checks that require different fixes or validation criteria.
    - Start from the evidence `check` value as the default grouping seed. Split into separate finding IDs when checks have different remediation actions, affected owners, validation criteria, or severity.
@@ -105,6 +110,8 @@ Follow this order. Do not write the final report until the evidence gates are co
    - Do not create one `Heading 2` per finding unless that heading already belongs inside a template-approved section.
    - Detailed findings must be entered into the relevant template category tables, even when several categories roll up into the same finding ID.
    - Use the evidence row's `template_categories` values as the primary placement guide. A finding may appear in multiple category tables only when the evidence row is explicitly mapped to those categories or source inspection proves the same issue genuinely belongs in both.
+   - Integrate Workflow Analyzer warning groups into detailed finding rows. Do not leave warnings only in the validation/analyzer summary table when they map to a template category.
+   - Use the evidence presentation strategy from `references/reporting-standard.md` for analyzer warning counts: list exact details for small counts, and for larger counts state the total, affected project/workflow/component scope, grouped summary, and representative examples.
 - Do not use one umbrella finding ID to populate most categories. If a category contains stale annotations, unused activities, screenshot cleanup, data-loop optimization, Verify Execution gaps, and dependency cleanup, those are separate finding IDs because the remediation and acceptance criteria differ.
 - Split validation/build failures by remediation theme when the evidence is specific. For example, duplicate XAML `WorkflowViewState.IdRef` values, unresolved custom activity packages, and missing framework types may all appear under a generic type-resolution error code, but they require separate remediation and acceptance criteria.
 - `No finding identified` is allowed only after the category completeness pass has a documented no-issue disposition for that category.
@@ -124,9 +131,10 @@ Follow this order. Do not write the final report until the evidence gates are co
      - Any candidate evidence omitted from the report needs a short internal reason.
      - Every category with multiple occurrences should have a complete occurrence status list.
      - Every template category that has mapped candidate/review rows must have either a customer-facing finding or an internal disposition reason for every mapped row.
+     - Every Workflow Analyzer warning/error row should have a mapped category, calibrated severity, disposition, and finding ID/reason in `workflow_analyzer_disposition_register.csv`.
      - Every finding ID should represent one coherent issue/remediation theme. Split any ID that spans unrelated template categories or more than a small set of closely related checks.
    - If validation timed out or was dependency-blocked, confirm the report clearly distinguishes `validation could not fully complete because of environment/dependency issues` from confirmed code defects.
-   - Run `scripts/verify_report_structure.py <report.docx> --template <template.docx> --evidence <uipath_review_disposition_register.csv> --require-dispositions --check-granularity` and fix the report if required sections/category tables are missing, if a category is marked clean while mapped evidence is unresolved, if mapped evidence rows lack a disposition/finding reference, or if finding IDs are over-consolidated.
+   - Run `scripts/verify_report_structure.py <report.docx> --template <template.docx> --evidence <uipath_review_disposition_register.csv> --analyzer-evidence <workflow_analyzer_disposition_register.csv> --require-dispositions --check-granularity` when analyzer evidence exists, and fix the report if required sections/category tables are missing, if a category is marked clean while mapped evidence is unresolved, if mapped evidence rows lack a disposition/finding reference, or if finding IDs are over-consolidated.
    - Render the DOCX with LibreOffice/Poppler via the documents skill and inspect pages.
    - Confirm the `.docx` exists and has non-zero file size after QA, for example with `Get-Item <report.docx>`.
    - If this file check fails, return to report writing. Do not produce a final response.
@@ -204,6 +212,7 @@ Apply these rules to every finding category:
 ## Resources
 
 - `scripts/extract_uipath_review_evidence.py`: deterministic static evidence extractor for UiPath project folders. It emits JSON, Markdown, workflow complexity hotspots CSV, customer-facing presentation summary CSV, structural metrics CSV, and a disposition register CSV.
+- `scripts/map_workflow_analyzer_results.py`: deterministic Workflow Analyzer mapping helper. It turns analyzer/build CSV rows into a row-level analyzer disposition register and grouped warning summary with template categories, calibrated severity, suggested finding IDs, recommendations, and validation criteria.
 - `scripts/verify_report_structure.py`: DOCX structure gate that checks generated reports against the template headings, detailed-result category tables, roadmap table, and optional evidence/category conflicts.
 - `references/inspection-gates.md`: detailed workflow/C#/config inspection checklist.
 - `references/reporting-standard.md`: customer-facing reporting, severity, IDs, roadmap, and render rules.
