@@ -76,23 +76,23 @@ def classify(row: dict[str, str]) -> dict[str, str]:
         if "securestring" in lower or "credential" in lower or "password" in lower:
             return item(
                 "PO-SEC-01",
-                "Analyzer security finding blocks clean package confidence",
+                "Security handling issue blocks clean package confidence",
                 "Handling Sensitive Data",
                 "Critical",
-                "Critical: analyzer security errors block clean validate/build/package confidence unless source inspection proves the affected file is obsolete.",
-                "Analyzer security errors",
+                "Critical: security validation errors block clean validate/build/package confidence unless review confirms the affected file is obsolete.",
+                "Security handling findings",
                 "Refactor credential and SecureString handling so sensitive values remain within approved secure scopes.",
-                "Re-run Workflow Analyzer/build and confirm zero security analyzer errors.",
+                "Re-run the configured project quality checks and confirm zero security handling errors.",
             )
         return item(
             "PO-VAL-01",
-            "Analyzer error blocks clean validation",
+            "Validation error blocks clean package confidence",
             "Other Suggestions",
             "Critical",
-            "Critical: analyzer errors prevent clean package confidence unless proven isolated to obsolete/unreachable code.",
-            "Analyzer errors",
-            "Resolve the analyzer error or document why the affected artifact is excluded from the release.",
-            "Re-run Workflow Analyzer/build and confirm zero analyzer errors.",
+            "Critical: validation errors prevent clean package confidence unless proven isolated to obsolete/unreachable code.",
+            "Validation errors",
+            "Resolve the validation error or document why the affected artifact is excluded from the release.",
+            "Re-run the configured project quality checks and confirm zero validation errors.",
         )
 
     if "default name" in lower:
@@ -104,7 +104,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low: naming/style and supportability cleanup.",
             "Default activity display names",
             "Rename default activity display names to describe the business action, target system, or transaction step.",
-            "Re-run Workflow Analyzer and confirm default-name warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm default-name warnings are resolved or formally accepted.",
         )
 
     if "display name is defined many times" in lower:
@@ -115,8 +115,8 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low",
             "Low: naming/style and supportability cleanup.",
             "Duplicate activity display names",
-            "Make repeated activity display names unique enough to support troubleshooting and analyzer traceability.",
-            "Re-run Workflow Analyzer and confirm duplicate-name warnings are resolved or accepted.",
+            "Make repeated activity display names unique enough to support troubleshooting and review traceability.",
+            "Re-run the configured project quality checks and confirm duplicate-name warnings are resolved or formally accepted.",
         )
 
     if ("doesn't have" in lower and "prefix" in lower) or "does not respect the set pattern" in lower:
@@ -128,7 +128,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low: naming/style and maintainability cleanup.",
             "Variable and argument naming convention",
             "Rename variables and arguments to the agreed UiPath naming convention, including direction/type prefixes where required.",
-            "Re-run Workflow Analyzer and confirm naming-pattern warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm naming-pattern warnings are resolved or formally accepted.",
         )
 
     if msg.startswith("Variable ") and " is not used" in msg:
@@ -140,7 +140,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low: cleanup and maintainability improvement.",
             "Unused variables",
             "Remove unused variables or document retained framework placeholders.",
-            "Re-run Workflow Analyzer and confirm unused-variable warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm unused-variable warnings are resolved or formally accepted.",
         )
 
     if msg.startswith("Dependency package ") and " is not used" in msg:
@@ -152,7 +152,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low: cleanup, package footprint, and patching-surface improvement.",
             "Unused dependencies",
             "Remove unused dependencies or document why the package is required indirectly.",
-            "Re-run Workflow Analyzer/build and confirm unused-dependency warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm unused-dependency warnings are resolved or formally accepted.",
         )
 
     if "check arguments out is empty" in lower:
@@ -164,7 +164,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low by default: empty validation containers are cleanup unless inspection proves missing validation affects runtime behavior.",
             "Empty validation containers",
             "Delete empty validation containers or implement the intended argument validation.",
-            "Re-run Workflow Analyzer and confirm empty-container warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm empty-container warnings are resolved or formally accepted.",
         )
 
     if "deeply nested" in lower or "too deeply nested" in lower:
@@ -173,10 +173,10 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Deeply nested workflow logic increases maintenance risk",
             "Nested if-else",
             "Medium",
-            "Medium by default: maintainability and supportability risk; upgrade to High when source inspection confirms a core transaction/status/report workflow or high measured complexity.",
+            "Medium by default: maintainability and supportability risk; upgrade to High when review confirms a core transaction/status/report workflow or high measured complexity.",
             "Deeply nested activities",
             "Split high-nesting branches into smaller workflows, decision helpers, or coded components with focused tests.",
-            "Re-run Workflow Analyzer and confirm nesting warnings are reduced or formally accepted with source-based justification.",
+            "Re-run the configured project quality checks and confirm nesting warnings are reduced or formally accepted with documented review justification.",
         )
 
     if "delay activity used" in lower or "fixed delay" in lower:
@@ -200,7 +200,7 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Medium: missing UI action verification can allow false success or intermittent failures.",
             "Verify Execution warnings",
             "Enable Verify Execution or add equivalent state validation for critical UI actions.",
-            "Re-run Workflow Analyzer and UI smoke tests to confirm verification is present.",
+            "Run the configured project quality checks and UI smoke tests to confirm verification is present.",
         )
 
     if "selector" in lower or "idx" in lower or "tablerow" in lower:
@@ -209,10 +209,10 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Selectors should be stabilized",
             "Selectors",
             "High",
-            "High when selector instability can cause wrong clicks or production failures; downgrade only with source-based justification.",
+            "High when selector instability can cause wrong clicks or production failures; downgrade only with documented review justification.",
             "Selector reliability warnings",
             "Replace brittle selectors with stable attributes, anchors, descriptors, or state-aware targeting.",
-            "Validate selectors against representative target pages and rerun Workflow Analyzer.",
+            "Validate selectors against representative target pages and rerun the configured project quality checks.",
         )
 
     if " not used in workflow " in lower:
@@ -224,18 +224,18 @@ def classify(row: dict[str, str]) -> dict[str, str]:
             "Low: cleanup and maintainability improvement.",
             "Unused workflow activities",
             "Remove unused activities or document why the activity is intentionally retained.",
-            "Re-run Workflow Analyzer and confirm unused-activity warnings are resolved or accepted.",
+            "Re-run the configured project quality checks and confirm unused-activity warnings are resolved or formally accepted.",
         )
 
     return item(
         "PO-ANL-01",
-        "Workflow Analyzer warning needs reviewer disposition",
+        "Project quality warning needs reviewer disposition",
         "Other Suggestions",
         "Low",
-        "Low by default: analyzer warning requiring reviewer classification; adjust severity based on source impact.",
-        "Other analyzer warnings",
+        "Low by default: quality warning requiring reviewer classification; adjust severity based on source impact.",
+        "Other quality warnings",
         "Inspect the warning and map it to a more specific remediation finding if the pattern is material.",
-        "Re-run Workflow Analyzer and confirm the warning is resolved or explicitly accepted.",
+        "Re-run the configured project quality checks and confirm the warning is resolved or explicitly accepted.",
     )
 
 
@@ -261,8 +261,23 @@ def item(
     }
 
 
+def customer_safe_text(message: str) -> str:
+    text = norm(message)
+    replacements = [
+        (r"\bWorkflow Analyzer\b", "project quality check"),
+        (r"\bAnalyzer error\b", "Validation error"),
+        (r"\banalyzer error\b", "validation error"),
+        (r"\banalyzer warning\b", "quality warning"),
+        (r"\banalyzer\b", "quality check"),
+    ]
+    for pattern, replacement in replacements:
+        text = re.sub(pattern, replacement, text)
+    return text
+
+
 def example_text(project: str, message: str) -> str:
-    text = f"{project}: {message}" if project else message
+    safe_message = customer_safe_text(message)
+    text = f"{project}: {safe_message}" if project else safe_message
     return text[:260]
 
 

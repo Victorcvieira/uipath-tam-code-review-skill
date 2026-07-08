@@ -23,7 +23,7 @@ The Word template is mandatory structure, not visual inspiration.
 - Do not create a separate `Heading 2` for each finding when the template expects fixed review categories.
 - Put findings inside the matching category table row(s). A single finding ID may appear in several category tables only when the same finding legitimately spans those categories.
 - Use the `template_categories` column from the evidence/disposition register as the primary routing source for detailed-result tables.
-- When a template category has no finding, mark it as reviewed with `No finding identified` or `Not applicable` only after the category has a source-backed no-issue disposition.
+- When a template category has no finding, mark it as reviewed with `No finding identified` or `Not applicable` only after the category has an internal no-issue disposition.
 - Do not use `No finding identified` because the analyzer did not report a rule. Analyzer silence is not a clean bill of health.
 - Do not use `No finding identified` when the evidence extractor, direct source inspection, or manual comparison input has unresolved candidate evidence mapped to that category.
 - Do not place generic package-hygiene evidence into unrelated category tables such as Comments/Annotations or Data manipulation. Route package artifacts, screenshots, annotations, data loops, selector issues, and synchronization issues to their mapped categories.
@@ -48,7 +48,8 @@ Manual reviews, prior reports, coverage matrices, customer standards, PDDs, SDDs
 
 - Do not paste raw CLI/analyzer/build errors into the report body.
 - Convert technical output into: what was found, why it matters, and recommended action.
-- Include analyzer rule IDs only with a plain-language explanation.
+- Do not describe detailed finding evidence by source, such as `Workflow Analyzer reported`, `the extractor found`, or `direct inspection identified`. State the issue and scope directly.
+- Include analyzer rule IDs only when the customer explicitly requires rule traceability or the rule itself is material to the finding; when included, explain it in plain language.
 - Redact raw URLs, connection strings, credentials, tokens, session IDs, emails, personal identifiers, and sensitive customer data.
 
 ## Finding Row Requirements
@@ -89,7 +90,8 @@ Examples:
 Do not present category findings as generic observations.
 
 - Do not include internal finding-source labels such as `Direct workflow inspection`, `Category completeness scan`, `Config scan`, or `Analyzer` in customer-facing detailed finding rows.
-- It is acceptable to mention an analyzer rule ID when the rule itself is material to the finding, but translate the finding into customer language.
+- Do not write `found by Workflow Analyzer`, `reported by analyzer`, or similar source framing in detailed findings. Use customer-facing issue framing such as `Activities use default display names` or `Variables and arguments do not follow the naming standard`.
+- It is acceptable to mention a rule ID only when the customer requested rule-level traceability or the rule itself is material to the finding, but translate the finding into customer language.
 - Workflow Analyzer warnings are occurrence-level evidence. Each warning row must map to a finding ID, `no issue after inspection`, `duplicate`, or `not applicable with reason`; repeated warning rows may be grouped only after row-level traceability is preserved internally.
 - If a category has one occurrence, list that occurrence directly.
 - If a category has two to ten occurrences, list every affected workflow/component in the detailed finding row or an immediately adjacent table.
@@ -150,10 +152,10 @@ Do not let analyzer wording alone determine severity. Validate against source ev
 
 Severity hints:
 
-- Treat validation/build blockers that prevent clean package confidence as Critical unless source inspection proves the issue is isolated to obsolete/unreachable files.
+- Treat validation/build blockers that prevent clean package confidence as Critical unless review confirms the issue is isolated to obsolete/unreachable files.
 - Treat ineffective value verification, such as a self-comparison in a post-write check, as High when it can allow silent wrong output or false transaction success.
 - Treat image automation, environment-specific selector titles, incomplete Retry Scope settings, hardcoded asset names, external file round trips, and REFramework convention drift as Medium by default, then adjust based on runtime criticality and customer constraints.
-- Treat Workflow Analyzer warning severity as input, not the final report severity. Default/duplicate names, variable/argument naming, unused variables, unused dependencies, and empty containers are normally Low; fixed Delay, missing Verify Execution, and data-handling warnings are normally Medium; selector warnings are normally High when they can drive wrong UI actions; deep nesting is normally Medium and should be upgraded to High when source inspection confirms core transaction/status/report logic or high complexity.
+- Treat Workflow Analyzer warning severity as input, not the final report severity. Default/duplicate names, variable/argument naming, unused variables, unused dependencies, and empty containers are normally Low; fixed Delay, missing Verify Execution, and data-handling warnings are normally Medium; selector warnings are normally High when they can drive wrong UI actions; deep nesting is normally Medium and should be upgraded to High when review confirms core transaction/status/report logic or high complexity.
 - Treat obsolete workflow names, missing top-level annotations, and naming cleanup as Low unless they create a confirmed runtime or deployment issue.
 
 ## Static Metrics
